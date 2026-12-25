@@ -1,0 +1,171 @@
+name: Build Analogue Pocket core
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      quartus_image:
+        description: Quartus container image
+        default: raetro/quartus:17.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pocket-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The original core is built and timed with Quartus 17.0.x
+  QUARTUS_IMAGE: ${{ github.event.inputs.quartus_image || 'raetro/quartus:17.0' }}
+
+jobs:
+  lint:
+    name: Analogizer generator + Verilator lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y verilator
+      - run: sh sim/lint.sh
+
+  build:
+    name: Quartus ${{ matrix.name }}
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: toaplan, half: fpga_a }
+          - { name: snowbros, half: fpga_b }
+    env:
+      PROJECT: source/pocket/${{ matrix.half }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the Analogizer files from the TOML
+        run: python3 analogizer/framework/tools/analogizer_gen.py analogizer/${{ matrix.name }}.toml -o analogizer/gen/${{ matrix.name }}
+
+      - name: Free disk space for the Quartus image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af >/dev/null
+
+      - name: Pull Quartus image
+        run: docker pull -q "$QUARTUS_IMAGE"
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          q() { docker run --rm -e HOME=/tmp -v "$GITHUB_WORKSPACE":/build -w "/build/$PROJECT" "$QUARTUS_IMAGE" "$@"; }
+          {
+            q quartus_sh --version
+            q quartus_map ap_core -c ap_core
+            q quartus_fit ap_core -c ap_core
+            q quartus_sta ap_core -c ap_core
+            q quartus_asm ap_core -c ap_core
+            q quartus_cpf -c -o bitstream_compression=on output_files/ap_core.sof output_files/${{ matrix.name }}.rbf
+          } 2>&1 | tee build.log
+          sudo chown -R "$USER" .
+
+      - name: Report errors
+        if: failure()
+        run: |
+          sudo chown -R "$USER" . || true
+          grep -E "^(Error|Critical Warning)" build.log | head -40 > errors.txt || true
+          python3 tools/annotate.py error "Quartus errors (${{ matrix.name }})" errors.txt
+
+      - name: Report resources
+        if: always()
+        run: |
+          s="$PROJECT/output_files/ap_core.fit.summary"
+          [ -f "$s" ] || exit 0
+          python3 tools/annotate.py notice "Fitter summary (${{ matrix.name }})" "$s"
+          { echo "## Resources: ${{ matrix.name }}"; echo '```'; cat "$s"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Timing
+        id: timing
+        run: python3 .github/scripts/check_timing.py "$PROJECT/output_files/ap_core.sta.summary"
+
+      - name: Failing paths
+        if: failure() && steps.timing.outcome == 'failure'
+        run: |
+          docker run --rm -e HOME=/tmp -v "$GITHUB_WORKSPACE":/build -w "/build/$PROJECT" "$QUARTUS_IMAGE" \
+            quartus_sta -t /build/.github/scripts/failing_paths.tcl ap_core > paths.log 2>&1 || true
+          grep FAILPATH paths.log | head -20 > paths.txt || true
+          python3 tools/annotate.py error "Failing paths (${{ matrix.name }})" paths.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rbf-${{ matrix.name }}
+          path: ${{ env.PROJECT }}/output_files/${{ matrix.name }}.rbf
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.name }}
+          path: |
+            build.log
+            paths.log
+            ${{ env.PROJECT }}/output_files/*.rpt
+            ${{ env.PROJECT }}/output_files/*.summary
+          if-no-files-found: ignore
+
+  package:
+    name: SD card ZIP
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rbf-*
+          path: rbf
+          merge-multiple: true
+      - run: python3 tools/package.py rbf/toaplan.rbf rbf/snowbros.rbf out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Toaplan68K_Analogizer
+          path: out/*.zip
+
+  # Publishes a release only if the file .github/release-tag exists (its content is the tag,
+  # the original core's version, e.g. 1.0.0). Add it once the build is tested on hardware.
+  # A push whose head commit message holds [republish] replaces that release.
+  release:
+    name: Release
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag to publish
+        id: tag
+        run: |
+          [ -f .github/release-tag ] || { echo "no .github/release-tag: nothing to publish"; exit 0; }
+          echo "tag=$(tr -d ' \r\n' < .github/release-tag)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.tag.outputs.tag != ''
+        with:
+          name: Toaplan68K_Analogizer
+      - name: Publish
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+          tag: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$tag" >/dev/null 2>&1; then
+            case "$HEAD_MSG" in
+              *"[republish]"*) gh release delete "$tag" --cleanup-tag -y ;;
+              *) echo "$tag already published"; exit 0 ;;
+            esac
+          fi
+          gh release create "$tag" Toaplan68K_Analogizer_*.zip --target "$GITHUB_SHA" \
+            --title "Toaplan 68k Multicore with Analogizer $tag" --notes-file .github/release-notes.md

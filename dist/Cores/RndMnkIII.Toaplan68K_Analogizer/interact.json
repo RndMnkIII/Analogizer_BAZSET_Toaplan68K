@@ -1,0 +1,39 @@
+{
+  "interact": {
+    "magic": "APF_VER_1",
+    "variables": [
+      {
+        "name": "SNAC players",
+        "id": 202,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF700000C",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "analogizer.bin"
+          },
+          {
+            "value": 1,
+            "name": "P1 -> P1"
+          },
+          {
+            "value": 2,
+            "name": "P1 -> P2"
+          },
+          {
+            "value": 3,
+            "name": "P1/P2 direct"
+          },
+          {
+            "value": 4,
+            "name": "P1/P2 swapped"
+          }
+        ]
+      }
+    ],
+    "messages": []
+  }
+}

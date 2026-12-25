@@ -1,0 +1,3 @@
+Origen: https://github.com/bazset/OpenFPGA_BAZSET/tree/main/Toaplan68K
+Version del autor: 1.0.0
+Commit: c5a7e186f3082a9dbc3eb52640f1930e42bddc47

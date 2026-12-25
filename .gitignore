@@ -1,0 +1,13 @@
+output_files/
+db/
+incremental_db/
+*.rbf
+*.rbf_r
+*.sof
+*.zip
+*.rom
+__pycache__/
+*.log
+*.qws
+obj_dir/
+/out/

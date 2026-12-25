@@ -1,0 +1,3 @@
+Toaplan 68k Multicore with Analogizer
+Arcade core: RodimusFVC. Pocket port: BAZSET.
+Analogizer support: @RndMnkIII

@@ -1,0 +1,6 @@
+Copia de framework/ (rtl y generador) de https://github.com/RndMnkIII/Analogizer
+Commit: e893e4b210aadc6c154235ef5470e8ee2d4d478a
+
+Cambio local respecto a ese commit: rtl/snac/analogizer_snac.sv ignora los codigos PS/2
+(0x0C-0x0F) cuando EN_PS2 = 0. Sin ello, 0x0C/0x0D/0x0E activaban el lector NES/SNES/DB15
+y la FPGA manejaba pin30, que en el adaptador PS/2 es el reloj del teclado.
