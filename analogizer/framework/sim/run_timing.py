@@ -7,6 +7,7 @@ from pathlib import Path
 
 FW = Path(__file__).resolve().parent.parent
 obj = FW / "build/obj_timing"
+obj.mkdir(parents=True, exist_ok=True)
 r = subprocess.run(["verilator", "--binary", "--timing", "-j", "2", "-Wno-fatal", "--top-module", "tb",
                     "-Mdir", str(obj), str(FW / "sim/tb_timing.sv"), str(FW / "rtl/video/analogizer_timing.sv")],
                    capture_output=True, text=True)
