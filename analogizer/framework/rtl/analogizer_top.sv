@@ -31,6 +31,7 @@ module analogizer_top #(
     parameter EN_N64 = 1'b0, EN_PS2 = 1'b0,
     parameter integer N64_PADS = 4,
     parameter N64_STICK_DPAD = 1'b0,
+    parameter STICK_DPAD = 1'b0,        // every analog stick (N64, PSX) also drives the d-pad
     parameter [4:0] CODE_SMS = 5'h16, CODE_PSXM = 5'h17, CODE_PSXM_A = 5'h18,
     parameter integer GUN_X_ORG = 82, GUN_Y_ORG = 21
 )(
@@ -312,11 +313,12 @@ module analogizer_top #(
     function automatic [31:0] joy_of(input [31:0] j);
         joy_of = n64_s ? {16'h8080, n64_axis(j[15:8]), n64_axis(j[7:0])} : j;
     endfunction
-    // stick -> d-pad: always on analog controllers used in digital mode
+    // stick -> d-pad: always on analog controllers used in digital mode; on the analog
+    // types with STICK_DPAD. 'j' comes scaled (joy_of), so the N64 threshold is half travel.
     function automatic [15:0] pad_of(input [15:0] k, input [31:0] j);
         reg m;
         begin
-            m = !st_s || (n64_s && N64_STICK_DPAD);
+            m = !st_s || STICK_DPAD || (n64_s && N64_STICK_DPAD);
             pad_of = k | {12'd0, m && j[7:0] > 8'hC0, m && j[7:0] < 8'h40,
                                  m && j[15:8] > 8'hC0, m && j[15:8] < 8'h40};
         end
@@ -325,7 +327,8 @@ module analogizer_top #(
         word = {base[31:28] == 4'h0 ? 4'h2 : base[31:28], base[27:16], pad};
     endfunction
 
-    wire [15:0] s1 = pad_of(k1s, j1s), s2 = pad_of(k2s, j2s), s3 = pad_of(k3s, j3s), s4 = pad_of(k4s, j4s);
+    wire [15:0] s1 = pad_of(k1s, joy_of(j1s)), s2 = pad_of(k2s, joy_of(j2s)),
+                s3 = pad_of(k3s, joy_of(j3s)), s4 = pad_of(k4s, joy_of(j4s));
     always @(posedge clk_74a) begin
         p1_key <= cont1_key; p2_key <= cont2_key; p3_key <= cont3_key; p4_key <= cont4_key;
         p1_joy <= cont1_joy; p2_joy <= cont2_joy; p3_joy <= cont3_joy; p4_joy <= cont4_joy;

@@ -33,6 +33,7 @@ jobs:
       - run: sh sim/lint.sh
       - name: Frame buffer and raster simulation
         run: |
+          sh analogizer/framework/sim/run_stick.sh
           python3 analogizer/framework/sim/run_timing.py
           python3 analogizer/framework/sim/run_video.py analogizer/toaplan.toml analogizer/snowbros.toml
 

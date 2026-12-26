@@ -44,6 +44,8 @@ Players 1 and 2. The type comes from `analogizer.bin`; the assignment can be cha
 | Player 2 start / Bet | L | - | L |
 | Pause | R | - | R |
 
+The analog stick also moves: the **N64** stick and the **left stick** of a PSX pad, with the type set to PSX or to PSX analog. A direction counts from about half of the stick's travel.
+
 DB15 and PSX pads are mapped to the same Pocket buttons as in every Analogizer core. PSX needs the A/B switch in position B; the others in position A. Unplug the controllers before changing the SNAC type.
 
 PS/2 keyboard and mouse modes in `analogizer.bin` are ignored by this core.

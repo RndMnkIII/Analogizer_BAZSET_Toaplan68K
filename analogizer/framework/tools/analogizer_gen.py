@@ -65,7 +65,7 @@ def load(path):
         "core": {"name", "sys_clock_hz", "video_clock_hz"},
         "game": {"width", "height", "pixel_clock_hz", "refresh_hz", "aspect", "vertical"},
         "video": {"modes", "hd", "rotation", "overscan_percent", "colorburst"},
-        "snac": {"devices", "n64_players", "n64_stick_dpad", "code_sms", "code_psx_multitap",
+        "snac": {"devices", "n64_players", "n64_stick_dpad", "stick_dpad", "code_sms", "code_psx_multitap",
                  "code_psx_multitap_analog", "gun_x_org", "gun_y_org"},
         "analogizer": {"honor_enable", "config_address"},
     }
@@ -266,7 +266,8 @@ def build(c):
     return dict(
         name=core.get("name", "core"), f_sys=f_sys, f_vo=f_vo, lat=lat, w=w, h=h, en=en, sen=sen,
         devs=devs, modes=modes, hd=hd, rot=rot, table=table, cb=cb, warn=warn, codes=codes, n64p=n64p,
-        n64dpad=bool(snac.get("n64_stick_dpad", False)), gunx=int(snac.get("gun_x_org", 82)),
+        n64dpad=bool(snac.get("n64_stick_dpad", False)),
+        stickdpad=bool(snac.get("stick_dpad", False)), gunx=int(snac.get("gun_x_org", 82)),
         guny=int(snac.get("gun_y_org", 21)), honor=bool(an.get("honor_enable", False)), cfg_addr=cfg_addr,
         ntsc_inc=round(FSC_NTSC * 2 ** 40 / f_vo), pal_inc=round(FSC_PAL * 2 ** 40 / f_vo),
         line_length=w,
@@ -320,7 +321,7 @@ def parameters(p):
            ("PAL_PHASE_INC", f"40'd{p['pal_inc']}"),
            ("COLORBURST_RANGE", "{7'd%d, 10'd%d, 10'd%d}" % tuple(p["cb"]))]
     pr += [(k, b(v)) for k, v in p["sen"].items()]
-    pr += [("N64_PADS", p["n64p"]), ("N64_STICK_DPAD", b(p["n64dpad"])),
+    pr += [("N64_PADS", p["n64p"]), ("N64_STICK_DPAD", b(p["n64dpad"])), ("STICK_DPAD", b(p["stickdpad"])),
            ("CODE_SMS", f"5'h{p['codes'][0]:02X}"), ("CODE_PSXM", f"5'h{p['codes'][1]:02X}"),
            ("CODE_PSXM_A", f"5'h{p['codes'][2]:02X}"), ("GUN_X_ORG", p["gunx"]), ("GUN_Y_ORG", p["guny"])]
     return pr

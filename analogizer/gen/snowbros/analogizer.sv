@@ -122,6 +122,7 @@ module analogizer (
         .EN_PSX_MTAP(1'b0),
         .N64_PADS(2),
         .N64_STICK_DPAD(1'b0),
+        .STICK_DPAD(1'b1),
         .CODE_SMS(5'h16),
         .CODE_PSXM(5'h17),
         .CODE_PSXM_A(5'h18),

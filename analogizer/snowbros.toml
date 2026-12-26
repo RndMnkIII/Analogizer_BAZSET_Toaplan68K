@@ -21,6 +21,8 @@ rotation = true
 [snac]
 devices = ["db15", "nes", "snes", "psx", "n64"]
 n64_players = 2
+# el core es digital: los sticks de N64 y PSX analogico mueven la cruceta
+stick_dpad = true
 
 [analogizer]
 honor_enable = false
