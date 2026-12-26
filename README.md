@@ -9,7 +9,7 @@ openFPGA core **RndMnkIII.Toaplan68K_Analogizer**: the Toaplan 68000 multicore w
 * **90° rotation (CW or CCW)** of the analog output, in 480i, 480p (YPbPr) or SVGA 640x480.
 * SNAC controllers for players 1 and 2: DB15, NES, SNES, PSX and N64.
 * "Blank Pocket screen" option of `analogizer.bin`.
-* Core menu option **SNAC players**.
+* The SNAC controller and the player assignment come from `analogizer.bin` (Analogizer Toolbox).
 * The cartridge port is driven by the core: **remove any game cartridge**.
 
 Not in this version: PS/2 keyboard and mouse, GunCon.

@@ -30,7 +30,7 @@ Rotation only affects the analog output, adds one frame of delay and scales the 
 Every mode keeps the refresh rate of the game. In 480i, 480p and SVGA the line rate stays at its standard value (15.7 or 31.5 kHz) and the number of lines changes instead. Some TVs and monitors may still refuse 55 Hz, above all in 480p and SVGA.
 
 ## SNAC controllers
-Players 1 and 2. The type comes from `analogizer.bin`; the assignment can be changed in the core menu (**SNAC players**).
+Players 1 and 2. The type and the assignment come from `analogizer.bin` (Analogizer Toolbox). With two SNAC controllers choose **Ports 1,2 to P1,P2** (or swapped, or **Ports 1-4 to P1-P4**). **Port 1 to P1** and **Port 1 to P2** use only the first controller.
 
 | Game action | SNES | NES | N64 |
 |---|---|---|---|

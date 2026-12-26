@@ -15,3 +15,7 @@ del TOML en run_video.py y dos ficheros nuevos: tb_timing.sv y run_timing.py.
 Tercer cambio local: clave [snac] stick_dpad (parametro STICK_DPAD) para que los sticks de N64
 y PSX analogico muevan la cruceta en cores digitales; el umbral se aplica al valor ya escalado
 (rtl/analogizer_top.sv, tools/analogizer_gen.py, sim/tb_stick.sv, sim/run_stick.sh).
+
+Cuarto cambio local: la asignacion de mandos sigue los valores 0..5 de Analogizer Toolbox y ya no
+existe la opcion de menu "SNAC players" (rtl/analogizer_top.sv, tools/analogizer_gen.py,
+tools/make_analogizer_bin.py, sim/tb_assign.sv).
