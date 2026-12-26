@@ -163,7 +163,7 @@ def build(c):
     if en["EN_480I"]:
         div = max(2, round(f_vo / 13.07e6))
         fp = f_vo / div
-        table["480i"] = dict(mode=0, il=1, vesa=0, ticks=525, div=div, hs_w=cyc(4.7), eq_w=cyc(2.3),
+        table["480i"] = dict(mode=0, il=1, vesa=0, ticks=525, hl=cyc(line15 / 2), div=div, hs_w=cyc(4.7), eq_w=cyc(2.3),
                              broad_w=cyc(27.08), vs_first=0, vs_n=6, hs_pos=0, vs_pos=0,
                              de_x=round(9.26e-6 * fp), de_w=round(52.66e-6 * fp),
                              v_first0=21, v_first1=284, v_n=240, V=480, screen=scr43,
@@ -171,22 +171,22 @@ def build(c):
     if en["EN_480P"]:
         div = max(1, round(f_vo / 26.13e6))
         fp = f_vo / div
-        table["480p"] = dict(mode=1, il=0, vesa=0, ticks=525, div=div, hs_w=cyc(2.35), eq_w=cyc(2.3),
+        table["480p"] = dict(mode=1, il=0, vesa=0, ticks=525, hl=cyc(line31), div=div, hs_w=cyc(2.35), eq_w=cyc(2.3),
                              broad_w=cyc(line31 - 2.35), vs_first=6, vs_n=6, hs_pos=0, vs_pos=0,
                              de_x=round(4.44e-6 * fp), de_w=round(26.67e-6 * fp),
                              v_first0=42, v_first1=42, v_n=480, V=480, screen=scr43,
-                             line_s=1 / (fps * 525))
+                             line_s=line31 * 1e-6)
     if "vga" in modes:
         div = max(1, round(f_vo / 25.175e6))
         fp = f_vo / div
         if abs(fp - 25.175e6) / 25.175e6 > 0.08:
             warn.append(f"VGA 640x480: the pixel clock is {fp / 1e6:.2f} MHz (nominal 25.175); "
                         "the width in pixels changes, the timings are kept.")
-        table["vga"] = dict(mode=2, il=0, vesa=1, ticks=525, div=div, hs_w=cyc(3.81), eq_w=cyc(2.3),
+        table["vga"] = dict(mode=2, il=0, vesa=1, ticks=525, hl=cyc(line31), div=div, hs_w=cyc(3.81), eq_w=cyc(2.3),
                             broad_w=cyc(3.81), vs_first=0, vs_n=2, hs_pos=0, vs_pos=0,
                             de_x=round(5.66e-6 * fp), de_w=round(25.42e-6 * fp),
                             v_first0=35, v_first1=35, v_n=480, V=480, screen=scr43,
-                            line_s=1 / (fps * 525))
+                            line_s=line31 * 1e-6)
     if hd:
         pf, htot, hs, dex, dew, vtot, vsn, vfirst, vn, pos, screen = HD[hd]
         real_htot = f_vo / (fps * vtot)
@@ -196,7 +196,7 @@ def build(c):
         if abs(real_htot - htot) / htot > 0.03:
             warn.append(f"{hd} at {fps:g} Hz: htotal = {real_htot:.0f} (VESA {htot}). "
                         "It is genlocked to the game; the monitor may reject it.")
-        table["hd"] = dict(mode=2, il=0, vesa=1, ticks=vtot, div=1, hs_w=hs, eq_w=hs, broad_w=hs,
+        table["hd"] = dict(mode=2, il=0, vesa=1, ticks=vtot, hl=0, div=1, hs_w=hs, eq_w=hs, broad_w=hs,
                            vs_first=0, vs_n=vsn, hs_pos=int(pos), vs_pos=int(pos), de_x=dex, de_w=dew,
                            v_first0=vfirst, v_first1=vfirst, v_n=vn, V=vn, screen=screen,
                            line_s=1 / (fps * vtot))
@@ -274,7 +274,7 @@ def build(c):
 
 
 # ==================================================================== output
-FIELDS = [("il", 1), ("vesa", 1), ("ticks", 11), ("div", 4), ("hs_w", 13), ("eq_w", 13),
+FIELDS = [("il", 1), ("vesa", 1), ("ticks", 11), ("hl", 13), ("div", 4), ("hs_w", 13), ("eq_w", 13),
           ("broad_w", 13), ("vs_first", 11), ("vs_n", 11), ("hs_pos", 1), ("vs_pos", 1), ("de_x", 12),
           ("de_w", 12), ("v_first0", 11), ("v_first1", 11), ("v_n", 11)]
 PLACE = [("img_x", 12), ("img_w", 12), ("img_y", 11), ("img_h", 11), ("step_x", 18), ("step_y", 18)]

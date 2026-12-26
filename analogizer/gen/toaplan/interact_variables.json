@@ -1,5 +1,55 @@
 [
     {
+        "name": "Analog format",
+        "id": 200,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF7000004",
+        "defaultval": 0,
+        "options": [
+            {
+                "value": 0,
+                "name": "Native 240p"
+            },
+            {
+                "value": 1,
+                "name": "480i"
+            },
+            {
+                "value": 2,
+                "name": "480p (YPbPr)"
+            },
+            {
+                "value": 3,
+                "name": "SVGA 640x480"
+            }
+        ]
+    },
+    {
+        "name": "Analog rotate",
+        "id": 201,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF7000008",
+        "defaultval": 0,
+        "options": [
+            {
+                "value": 0,
+                "name": "Off"
+            },
+            {
+                "value": 1,
+                "name": "90 CW"
+            },
+            {
+                "value": 2,
+                "name": "90 CCW"
+            }
+        ]
+    },
+    {
         "name": "SNAC players",
         "id": 202,
         "type": "list",

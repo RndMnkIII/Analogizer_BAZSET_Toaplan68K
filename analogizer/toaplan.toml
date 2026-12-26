@@ -1,7 +1,7 @@
 # Analogizer para el bitstream toaplan.rbf_r (placas Toaplan y Twin Cobra).
 # Despues de cambiarlo:  python3 analogizer/framework/tools/analogizer_gen.py analogizer/toaplan.toml -o analogizer/gen/toaplan
 # (el CI lo hace solo en cada build).
-# Sin Y/C y sin rotacion: no hay frame buffer y las PSRAM quedan libres.
+# 240p nativo (sin girar) siempre disponible; 480i, 480p y VGA para girar 90 grados (usa las dos PSRAM).
 
 [core]
 name = "toaplan68k_toaplan"
@@ -15,8 +15,8 @@ refresh_hz = 57.6          # solo informativo en salida nativa (varia con el jue
 aspect = "4:3"
 
 [video]
-modes = ["rgbs", "rgsb", "ypbpr", "scandoubler"]
-rotation = false
+modes = ["rgbs", "rgsb", "ypbpr", "yc", "scandoubler", "480i", "480p", "vga"]
+rotation = true
 
 [snac]
 devices = ["db15", "nes", "snes", "psx", "n64"]

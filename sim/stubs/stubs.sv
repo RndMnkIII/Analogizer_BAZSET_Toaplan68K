@@ -68,3 +68,12 @@ endmodule
 module mf_datatable (input [7:0] address_a, input [7:0] address_b, input clock_a, input clock_b,
     input [31:0] data_a, input [31:0] data_b, input wren_a, input wren_b, output [31:0] q_a, output [31:0] q_b);
 endmodule
+
+// Y/C encoder: Verilator does not parse the initialised wire array of the vendor file.
+module yc_out_legacy (
+    input clk, input [39:0] PHASE_INC, input PAL_EN, input [26:0] COLORBURST_RANGE,
+    input [4:0] CHRADD, input [4:0] CHRMUL, input MULFLAG, input hsync, input vsync, input csync,
+    input [23:0] din, output [23:0] dout, output hsync_o, output vsync_o, output csync_o
+);
+    assign dout = din; assign hsync_o = hsync; assign vsync_o = vsync; assign csync_o = csync;
+endmodule

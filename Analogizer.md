@@ -3,25 +3,31 @@
 Remove any game cartridge from the Pocket. The core reads `Assets/analogizer/common/analogizer.bin` at start-up; make it with [Analogizer Toolbox](https://github.com/RndMnkIII/AnalogizerToolbox). Without the file the output is RGBS with no SNAC controller.
 
 ## Video
-The picture is the one of the arcade board, without frame buffer and without added delay.
+Without rotation the picture is the one of the arcade board: native resolution and refresh, no frame buffer, no added delay. This is always available.
 
-| Mode in `analogizer.bin` | Output |
-|---|---|
-| RGBS, RGsB, YPbPr | 15 kHz, native resolution |
-| SVGA scandoubler (scanlines 0/25/50/75 % or HQ2x) | 31 kHz |
-| Y/C NTSC or PAL | **not supported**: RGBS is output instead |
+| Mode in `analogizer.bin` | Native (not rotated) | With rotation |
+|---|---|---|
+| RGBS, RGsB | 240p, 15 kHz | 480i |
+| YPbPr | 240p | 480i, or 480p if chosen in the menu |
+| Y/C NTSC or PAL | 240p | 480i |
+| SVGA (scanlines 0/25/50/75 % or HQ2x) | scandoubler, 31 kHz | 640x480 frame buffer |
 
 For RGsB and YPbPr set the SOG switch to ON.
 
+### Core menu
+* **Analog format**: Native 240p, 480i, 480p (YPbPr) or SVGA 640x480. 480p applies only to YPbPr and SVGA 640x480 only to SVGA.
+* **Analog rotate**: Off, 90 CW or 90 CCW. Choosing a rotation switches by itself to the mode of the table above. Set it back to Off (and the format to Native 240p) to return to the native picture.
+
+Rotation only affects the analog output, adds one frame of delay and scales the picture without filtering. Rotated in SVGA the scanlines work, HQ2x does not.
+
+### Refresh rates
 | Boards | Resolution | Refresh |
 |---|---|---|
 | Toaplan | 320x240 | about 55 to 58 Hz, depending on the game |
 | Twin Cobra | 320x240 | about 55 Hz |
 | Snow Bros., SemiCom | 256x224 | about 60 Hz |
 
-The refresh rate is the original one. Most CRTs accept it; some monitors and scalers may not, above all with the scandoubler.
-
-Vertical games appear turned, as the board draws them: use a rotated monitor. There is no rotation on the analog output.
+Every mode keeps the refresh rate of the game. In 480i, 480p and SVGA the line rate stays at its standard value (15.7 or 31.5 kHz) and the number of lines changes instead. Some TVs and monitors may still refuse 55 Hz, above all in 480p and SVGA.
 
 ## SNAC controllers
 Players 1 and 2. The type comes from `analogizer.bin`; the assignment can be changed in the core menu (**SNAC players**).

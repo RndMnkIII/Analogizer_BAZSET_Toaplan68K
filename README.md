@@ -5,15 +5,16 @@ openFPGA core **RndMnkIII.Toaplan68K_Analogizer**: the Toaplan 68000 multicore w
 > **The core is not mine.** The arcade core is by **RodimusFVC** ([Arcade-Toaplan68K_MiSTer](https://github.com/RodimusFVC/Arcade-Toaplan68K_MiSTer)) and the Analogue Pocket port and ROM Builder are by **BAZSET** ([original Pocket core](https://github.com/bazset/OpenFPGA_BAZSET/tree/main/Toaplan68K)). This repository adds Analogizer support to it. Supported games, controls and known limits are described on the original core page.
 
 ## Changes from the original core
-* Analog video on the Analogizer: RGBS, RGsB, YPbPr and SVGA scandoubler.
+* Analog video on the Analogizer at the board's own refresh rate: RGBS, RGsB, YPbPr, Y/C (NTSC/PAL) and SVGA scandoubler.
+* **90° rotation (CW or CCW)** of the analog output, in 480i, 480p (YPbPr) or SVGA 640x480.
 * SNAC controllers for players 1 and 2: DB15, NES, SNES, PSX and N64.
 * "Blank Pocket screen" option of `analogizer.bin`.
 * Core menu option **SNAC players**.
 * The cartridge port is driven by the core: **remove any game cartridge**.
 
-Not in this first version: Y/C (S-Video / composite), screen rotation on the analog output, PS/2 keyboard and mouse, GunCon.
+Not in this version: PS/2 keyboard and mouse, GunCon.
 
-See [Analogizer.md](Analogizer.md) for video modes and controllers.
+See [Analogizer.md](Analogizer.md) for video modes and controllers, and [docs/video_rotation_yc.md](docs/video_rotation_yc.md) for how rotation and Y/C are built.
 
 ## Installation
 1. Download `Toaplan68K_Analogizer_<version>.zip` from [Releases](../../releases) and unzip it onto the root of the SD card. Development builds are the `Toaplan68K_Analogizer` artifact of each run in the Actions tab.
@@ -29,6 +30,7 @@ The release number is the one of the original core this build is based on. The r
 | Path | Contents |
 |---|---|
 | `source/` | Original core sources (see `source/UPSTREAM.txt`). Changed: `core_top.sv` and `ap_core.qsf` of both projects. |
+| `docs/` | Technical notes. |
 | `analogizer/` | `toaplan.toml` and `snowbros.toml` (configuration), the [modular Analogizer framework](https://github.com/RndMnkIII/Analogizer/tree/main/framework), the generated files and the hookup (`*.svh`). |
 | `dist/` | SD card files. |
 | `tools/`, `.github/` | Packaging and GitHub Actions. |

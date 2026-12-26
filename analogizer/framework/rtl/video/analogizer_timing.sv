@@ -15,6 +15,8 @@ module analogizer_timing (
     input  wire        il,                  // interlaced
     input  wire        vesa,                // 1: separate HS/VS (VESA), 0: serrated composite sync
     input  wire [10:0] ticks,               // lines per frame, or half lines per field (525)
+    input  wire [12:0] hl,                  // nominal tick in clk cycles: half a 15.734 kHz line
+                                            // (il) or a 31.469 kHz line; 0 = always 'ticks' per frame
     input  wire [3:0]  div,                 // clk cycles per pixel
     input  wire [12:0] hs_w, eq_w, broad_w, // pulse widths in cycles
     input  wire [10:0] vs_first, vs_n,      // vertical sync in progressive modes (lines)
@@ -43,9 +45,23 @@ module analogizer_timing (
     reg [10:0] vline = 11'd0;
     reg [3:0]  sub = 4'd0;
 
-    wire step = !frame_start && nco + {11'd0, ticks} >= flen && tick != ticks - 11'd1;
+    // With hl != 0 the line rate stays at its standard value (15.734 kHz in 480i,
+    // 31.469 kHz in 480p/VGA) and the number of lines follows the game's refresh.
+    // The ticks of nominal length that fit in one game frame are counted; the count
+    // is forced odd (needed for interlace) and never goes below 'ticks' (525). It is
+    // taken when a frame or first field starts, so both fields have the same length.
+    reg [12:0] mt = 13'd0;                  // cycles within a nominal half line
+    reg [10:0] mc = 11'd0, meas = 11'd0, nt = 11'd525;
+    wire       var_len = hl != 13'd0;
+    wire [10:0] n_next = (var_len && meas > ticks) ? meas : ticks;
+    wire [10:0] n = var_len ? nt : ticks;   // half lines (or lines) in this field
+    // half of the extra lines of each field or frame go above the picture to keep it centred
+    wire [10:0] extra = var_len ? nt - ticks : 11'd0;
+    wire [10:0] shift = il ? extra >> 2 : extra >> 1;
 
-    wire [10:0] v_first = (il && field) ? v_first1 : v_first0;
+    wire step = !frame_start && nco + {11'd0, n} >= flen && tick != n - 11'd1;
+
+    wire [10:0] v_first = ((il && field) ? v_first1 + ((n + 11'd1) >> 1) - ((ticks + 11'd1) >> 1) : v_first0) + shift;
     assign v_active = vline >= v_first && vline < v_first + v_n;
     assign v_pre    = vline == v_first - 11'd2;
     assign de       = v_active && px >= de_x && px < de_x + de_w;
@@ -55,8 +71,13 @@ module analogizer_timing (
         line_start <= 1'b0;
         fcnt <= frame_start ? 22'd0 : fcnt + 22'd1;
         if (frame_start) flen <= fcnt + 22'd1;
-        nco  <= frame_start ? 22'd0 : (nco + {11'd0, ticks} >= flen) ? nco + {11'd0, ticks} - flen
-                                                                   : nco + {11'd0, ticks};
+        nco  <= frame_start ? 22'd0 : (nco + {11'd0, n} >= flen) ? nco + {11'd0, n} - flen
+                                                                : nco + {11'd0, n};
+        if (frame_start) begin
+            meas <= mc | 11'd1; mc <= 11'd0; mt <= 13'd0;
+            if (!il || field) nt <= n_next;
+        end else if (mt == hl - 13'd1) begin mt <= 13'd0; mc <= mc + 11'd1; end
+        else mt <= mt + 13'd1;
         cnt  <= cnt + 15'd1;
         tcnt <= tcnt + 15'd1;
         if (px_end) begin sub <= 4'd0; px <= px + 12'd1; end else sub <= sub + 4'd1;
@@ -64,7 +85,7 @@ module analogizer_timing (
         if (frame_start) begin
             tick <= 11'd0; tcnt <= 15'd0;
             if (il && !field) begin                 // second field: starts at mid line
-                field <= 1'b1; hf <= 12'd525;
+                field <= 1'b1; hf <= {1'b0, nt};
             end else begin
                 field <= 1'b0; hf <= 12'd0; vline <= 11'd0;
                 cnt <= 15'd0; sub <= 4'd0; px <= 12'd0; line_start <= 1'b1;
@@ -79,7 +100,7 @@ module analogizer_timing (
         al <= vline - v_first;
     end
 
-    wire [11:0] hfield  = hf >= 12'd525 ? hf - 12'd525 : hf;
+    wire [11:0] hfield  = hf >= {1'b0, n} ? hf - {1'b0, n} : hf;
     wire        i_broad = hfield >= 12'd6 && hfield < 12'd12;
     wire        p_vsync = hf >= {1'b0, vs_first} && hf < {1'b0, vs_first} + {1'b0, vs_n};
     wire        i_low   = hfield < 12'd18 ? tcnt < {2'd0, i_broad ? broad_w : eq_w}

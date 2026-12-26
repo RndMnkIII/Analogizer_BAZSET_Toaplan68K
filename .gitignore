@@ -11,3 +11,4 @@ __pycache__/
 *.qws
 obj_dir/
 /out/
+analogizer/framework/build/

@@ -4,3 +4,9 @@ Commit: e893e4b210aadc6c154235ef5470e8ee2d4d478a
 Cambio local respecto a ese commit: rtl/snac/analogizer_snac.sv ignora los codigos PS/2
 (0x0C-0x0F) cuando EN_PS2 = 0. Sin ello, 0x0C/0x0D/0x0E activaban el lector NES/SNES/DB15
 y la FPGA manejaba pin30, que en el adaptador PS/2 es el reloj del teclado.
+
+Segundo cambio local: la trama del frame buffer mantiene la frecuencia de linea estandar
+(15,734 / 31,469 kHz) y varia el numero de lineas segun el refresco del juego
+(rtl/video/analogizer_timing.sv, analogizer_framebuffer.sv, analogizer_top.sv y campo "hl" en
+tools/analogizer_gen.py). sim/ sale del repo original, con el puerto "hl", el refresco leido
+del TOML en run_video.py y dos ficheros nuevos: tb_timing.sv y run_timing.py.

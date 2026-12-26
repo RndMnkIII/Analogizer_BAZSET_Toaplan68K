@@ -186,11 +186,11 @@ module analogizer_top #(
         wire        il, vesa, hs_pos, vs_pos;
         wire [10:0] ticks, vs_first, vs_n, v_first0, v_first1, v_n, img_y, img_h;
         wire [3:0]  div;
-        wire [12:0] hs_w, eq_w, broad_w;
+        wire [12:0] hs_w, eq_w, broad_w, hl;
         wire [11:0] de_x, de_w, img_x, img_w;
         wire [17:0] step_x, step_y;
         analogizer_modes u_modes (
-            .mode(mode), .rot(rot != 2'd0), .il(il), .vesa(vesa), .ticks(ticks), .div(div),
+            .mode(mode), .rot(rot != 2'd0), .il(il), .vesa(vesa), .ticks(ticks), .hl(hl), .div(div),
             .hs_w(hs_w), .eq_w(eq_w), .broad_w(broad_w), .vs_first(vs_first), .vs_n(vs_n),
             .hs_pos(hs_pos), .vs_pos(vs_pos), .de_x(de_x), .de_w(de_w),
             .v_first0(v_first0), .v_first1(v_first1), .v_n(v_n),
@@ -199,7 +199,7 @@ module analogizer_top #(
         analogizer_framebuffer #(.SRC_W(SRC_W), .SRC_H(SRC_H), .PSRAM_LAT(PSRAM_LAT)) u_fb (
             .clk(clk), .clk_vo(clk_vo), .enable(path == 2'd2 && !rst), .mode(mode), .rot(rot),
             .ce_pix(ce_pix), .rgb({r, g, b}), .hb(hblank), .vb(vblank),
-            .il(il), .vesa(vesa), .ticks(ticks), .div(div), .hs_w(hs_w), .eq_w(eq_w), .broad_w(broad_w),
+            .il(il), .vesa(vesa), .ticks(ticks), .hl(hl), .div(div), .hs_w(hs_w), .eq_w(eq_w), .broad_w(broad_w),
             .vs_first(vs_first), .vs_n(vs_n), .hs_pos(hs_pos), .vs_pos(vs_pos), .de_x(de_x), .de_w(de_w),
             .v_first0(v_first0), .v_first1(v_first1), .v_n(v_n),
             .img_x(img_x), .img_w(img_w), .img_y(img_y), .img_h(img_h), .step_x(step_x), .step_y(step_y),

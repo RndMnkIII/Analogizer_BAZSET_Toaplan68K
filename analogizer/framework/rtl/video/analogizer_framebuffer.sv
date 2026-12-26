@@ -29,6 +29,7 @@ module analogizer_framebuffer #(
     // active mode table (quasi-static)
     input  wire        il, vesa,
     input  wire [10:0] ticks,
+    input  wire [12:0] hl,
     input  wire [3:0]  div,
     input  wire [12:0] hs_w, eq_w, broad_w,
     input  wire [10:0] vs_first, vs_n,
@@ -115,7 +116,7 @@ module analogizer_framebuffer #(
     wire [11:0] px;
     analogizer_timing u_t (
         .clk(clk_vo), .frame_start(frame_start),
-        .il(il), .vesa(vesa), .ticks(ticks), .div(div), .hs_w(hs_w), .eq_w(eq_w), .broad_w(broad_w),
+        .il(il), .vesa(vesa), .ticks(ticks), .hl(hl), .div(div), .hs_w(hs_w), .eq_w(eq_w), .broad_w(broad_w),
         .vs_first(vs_first), .vs_n(vs_n), .hs_pos(hs_pos), .vs_pos(vs_pos),
         .de_x(de_x), .de_w(de_w), .v_first0(v_first0), .v_first1(v_first1), .v_n(v_n),
         .field(field), .line_start(line_start), .al(al), .v_active(v_active), .v_pre(v_pre),

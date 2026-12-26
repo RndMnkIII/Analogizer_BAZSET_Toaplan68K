@@ -65,18 +65,18 @@ analogizer u_analogizer (
     .gun_fire2               (),
     .gun_bomb2               (),
     .gun_sync_low            (),
-    .cram0_a                 (),
-    .cram0_dq                (),
-    .cram0_adv_n             (),
-    .cram0_ce_n              (),
-    .cram0_oe_n              (),
-    .cram0_we_n              (),
-    .cram1_a                 (),
-    .cram1_dq                (),
-    .cram1_adv_n             (),
-    .cram1_ce_n              (),
-    .cram1_oe_n              (),
-    .cram1_we_n              (),
+    .cram0_a                 (cram0_a),
+    .cram0_dq                (cram0_dq),
+    .cram0_adv_n             (cram0_adv_n),
+    .cram0_ce_n              (cram0_ce0_n),
+    .cram0_oe_n              (cram0_oe_n),
+    .cram0_we_n              (cram0_we_n),
+    .cram1_a                 (cram1_a),
+    .cram1_dq                (cram1_dq),
+    .cram1_adv_n             (cram1_adv_n),
+    .cram1_ce_n              (cram1_ce0_n),
+    .cram1_oe_n              (cram1_oe_n),
+    .cram1_we_n              (cram1_we_n),
     .cart_tran_bank2         (cart_tran_bank2),
     .cart_tran_bank2_dir     (cart_tran_bank2_dir),
     .cart_tran_bank3         (cart_tran_bank3),
@@ -91,3 +91,9 @@ analogizer u_analogizer (
     .cart_tran_pin31         (cart_tran_pin31),
     .cart_tran_pin31_dir     (cart_tran_pin31_dir)
 );
+
+// PSRAM pins the framework does not drive (asynchronous mode)
+assign cram0_clk = 1'b0;  assign cram0_cre = 1'b0;  assign cram0_ce1_n = 1'b1;
+assign cram0_ub_n = 1'b0; assign cram0_lb_n = 1'b0;
+assign cram1_clk = 1'b0;  assign cram1_cre = 1'b0;  assign cram1_ce1_n = 1'b1;
+assign cram1_ub_n = 1'b0; assign cram1_lb_n = 1'b0;
