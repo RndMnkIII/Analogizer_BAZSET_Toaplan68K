@@ -61,8 +61,14 @@ module analogizer_timing (
 
     wire step = !frame_start && nco + {11'd0, n} >= flen && tick != n - 11'd1;
 
-    wire [10:0] v_first = ((il && field) ? v_first1 + ((n + 11'd1) >> 1) - ((ticks + 11'd1) >> 1) : v_first0) + shift;
-    assign v_active = vline >= v_first && vline < v_first + v_n;
+    // Registered: they only change between frames or fields, during blanking.
+    reg  [10:0] v_first = 11'd0, v_end = 11'd0;
+    wire [10:0] v_next = ((il && field) ? v_first1 + ((n + 11'd1) >> 1) - ((ticks + 11'd1) >> 1) : v_first0) + shift;
+    always @(posedge clk) begin
+        v_first <= v_next;
+        v_end   <= v_next + v_n;
+    end
+    assign v_active = vline >= v_first && vline < v_end;
     assign v_pre    = vline == v_first - 11'd2;
     assign de       = v_active && px >= de_x && px < de_x + de_w;
     assign px_end   = sub == div - 4'd1;
